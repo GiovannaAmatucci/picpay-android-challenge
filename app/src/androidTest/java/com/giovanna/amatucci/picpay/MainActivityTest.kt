@@ -1,4 +1,4 @@
-package com.picpay.desafio.android
+package com.giovanna.amatucci.picpay
 
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.launchActivity
@@ -22,7 +22,7 @@ class MainActivityTest {
 
     @Test
     fun shouldDisplayTitle() {
-        launchActivity<MainActivity>().apply {
+        launchActivity<com.giovanna.amatucci.desafio_android_picpay.android.picpay.`MainActivity.kt`>().apply {
             val expectedTitle = context.getString(R.string.title)
 
             moveToState(Lifecycle.State.RESUMED)
@@ -44,7 +44,7 @@ class MainActivityTest {
 
         server.start(serverPort)
 
-        launchActivity<MainActivity>().apply {
+        launchActivity<com.giovanna.amatucci.desafio_android_picpay.android.picpay.`MainActivity.kt`>().apply {
             // TODO("validate if list displays items returned by server")
         }
 

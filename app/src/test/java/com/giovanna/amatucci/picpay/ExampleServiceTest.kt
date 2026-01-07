@@ -1,5 +1,7 @@
-package com.picpay.desafio.android
+package com.giovanna.amatucci.picpay
 
+import com.giovanna.amatucci.desafio_android_picpay.android.picpay.PicPayService
+import com.giovanna.amatucci.desafio_android_picpay.domain.model.User
 import com.nhaarman.mockitokotlin2.mock
 import com.nhaarman.mockitokotlin2.whenever
 import junit.framework.Assert.assertEquals

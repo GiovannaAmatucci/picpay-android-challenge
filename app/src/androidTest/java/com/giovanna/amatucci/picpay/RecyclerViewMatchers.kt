@@ -1,4 +1,4 @@
-package com.picpay.desafio.android
+package com.giovanna.amatucci.picpay
 
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView
