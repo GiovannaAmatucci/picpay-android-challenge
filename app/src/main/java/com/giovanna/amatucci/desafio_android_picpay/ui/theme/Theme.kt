@@ -21,7 +21,10 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = PicPayGreen, onPrimary = White, background = White, onBackground = DarkBackground
+    primary = PicPayGreen,
+    onPrimary = White,
+    background = White,
+    onBackground = DarkBackground
 )
 
 @Composable

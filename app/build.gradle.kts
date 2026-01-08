@@ -114,4 +114,9 @@ dependencies {
 
     // --- Logging (Timber) ---
     implementation(libs.timber)
+
+    // 💾 Local Storage (Room + Cache)
+    implementation(libs.room.runtime)
+    implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
 }
