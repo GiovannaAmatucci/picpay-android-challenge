@@ -1,4 +1,4 @@
-package com.giovanna.amatucci.desafio_android_picpay.presentation
+package com.giovanna.amatucci.desafio_android_picpay.presentation.feature
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -18,10 +18,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.giovanna.amatucci.desafio_android_picpay.presentation.components.UserItem
+import com.giovanna.amatucci.desafio_android_picpay.presentation.component.ContactItem
+import com.giovanna.amatucci.desafio_android_picpay.presentation.component.ErrorComponent
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun UserListScreen(viewModel: UserViewModel) {
+fun ContactsListScreen(viewModel: ContactsViewModel = koinViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
@@ -34,14 +36,14 @@ fun UserListScreen(viewModel: UserViewModel) {
     ) {
         state.let { currentState ->
             when (currentState) {
-                is UserUiState.Loading -> {
+                is ContactsUiState.Loading -> {
                     CircularProgressIndicator(
                         modifier = Modifier.align(Alignment.Center),
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
 
-                is UserUiState.Success -> {
+                is ContactsUiState.Success -> {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {
                         item {
                             Text(
@@ -54,13 +56,26 @@ fun UserListScreen(viewModel: UserViewModel) {
                                 )
                             )
                         }
-                        items(currentState.users) { user ->
-                            UserItem(user)
+                        items(currentState.userInfos) { user ->
+                            ContactItem(user)
                         }
                     }
                 }
 
-                is UserUiState.Error -> {}
+                is ContactsUiState.Error -> {
+                    ErrorComponent(
+                        message = currentState.message,
+                        onRetry = { viewModel.loadUsers(isRefresh = true) },
+                        modifier = Modifier.align(Alignment.Center)
+                    )
+                }
+
+                is ContactsUiState.Empty -> {
+                    Text(
+                        text = "Nenhum contato encontrado",
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+                }
             }
         }
     }

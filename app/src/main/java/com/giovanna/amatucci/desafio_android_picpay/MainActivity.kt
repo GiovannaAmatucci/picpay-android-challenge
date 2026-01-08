@@ -5,21 +5,21 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import com.giovanna.amatucci.desafio_android_picpay.presentation.UserListScreen
-import com.giovanna.amatucci.desafio_android_picpay.presentation.UserViewModel
+import androidx.navigation.compose.rememberNavController
+import com.giovanna.amatucci.desafio_android_picpay.presentation.navigation.AppNavHost
 import com.giovanna.amatucci.desafio_android_picpay.ui.theme.PicpayTheme
-import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class MainActivity : ComponentActivity() {
-    private val viewModel: UserViewModel by viewModel()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             PicpayTheme {
+                val navController = rememberNavController()
                 Surface(color = MaterialTheme.colorScheme.background) {
-                    UserListScreen(viewModel)
+                    AppNavHost(navController)
                 }
             }
         }
     }
 }
+
