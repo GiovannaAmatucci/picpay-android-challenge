@@ -37,6 +37,7 @@ palette = "1.0.0"
 # Timber (Logging)
 timber = "5.0.1"
 
+
 [libraries]
 # 🧱 AndroidX Core
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -82,6 +83,12 @@ androidx-palette = { group = "androidx.palette", name = "palette-ktx", version.r
 
 # Logging
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
+
+# 💾 Local Storage (Room)
+room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
