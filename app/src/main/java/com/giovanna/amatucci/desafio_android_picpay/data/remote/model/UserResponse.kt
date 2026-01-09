@@ -1,4 +1,4 @@
-package com.giovanna.amatucci.desafio_android_picpay.data.remote
+package com.giovanna.amatucci.desafio_android_picpay.data.remote.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
