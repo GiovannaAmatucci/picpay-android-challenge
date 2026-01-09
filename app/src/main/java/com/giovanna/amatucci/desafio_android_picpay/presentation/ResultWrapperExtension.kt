@@ -1,8 +1,10 @@
 package com.giovanna.amatucci.desafio_android_picpay.presentation
 
-import com.giovanna.amatucci.desafio_android_picpay.ResultWrapper
+import com.giovanna.amatucci.desafio_android_picpay.R
 import com.giovanna.amatucci.desafio_android_picpay.domain.model.UserInfo
 import com.giovanna.amatucci.desafio_android_picpay.presentation.feature.ContactsUiState
+import com.giovanna.amatucci.desafio_android_picpay.util.ResultWrapper
+import com.giovanna.amatucci.desafio_android_picpay.util.UiText
 
 fun ResultWrapper<List<UserInfo>>.toUiState(): ContactsUiState {
     return when (this) {
@@ -10,8 +12,14 @@ fun ResultWrapper<List<UserInfo>>.toUiState(): ContactsUiState {
             if (value.isEmpty()) ContactsUiState.Empty
             else ContactsUiState.Success(value)
         }
+        is ResultWrapper.NetworkError -> {
+            ContactsUiState.Error(UiText.StringResource(R.string.error_network))
+        }
 
-        is ResultWrapper.NetworkError -> ContactsUiState.Error("Sem conexão com a internet")
-        is ResultWrapper.GenericError -> ContactsUiState.Error(message ?: "Erro inesperado.")
+        is ResultWrapper.GenericError -> {
+            val errorText = message?.let { UiText.DynamicString(it) }
+                ?: UiText.StringResource(R.string.error)
+            ContactsUiState.Error(errorText)
+        }
     }
 }
