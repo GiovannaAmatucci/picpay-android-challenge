@@ -1,4 +1,4 @@
-package com.giovanna.amatucci.desafio_android_picpay
+package com.giovanna.amatucci.desafio_android_picpay.util
 
 sealed class ResultWrapper<out T> {
     data class Success<out T>(val value: T) : ResultWrapper<T>()

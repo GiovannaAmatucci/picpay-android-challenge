@@ -9,28 +9,40 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import com.giovanna.amatucci.desafio_android_picpay.R
+import com.giovanna.amatucci.desafio_android_picpay.ui.theme.AppTheme
+import com.giovanna.amatucci.desafio_android_picpay.util.UiText
+import com.giovanna.amatucci.desafio_android_picpay.util.asString
 
 @Composable
 fun ErrorComponent(
-    message: String, onRetry: () -> Unit, modifier: Modifier = Modifier
+    message: UiText, onRetry: () -> Unit, modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally
+        modifier = modifier.padding(AppTheme.dimens.paddingExtraLarge),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(text = "Ops! Algo deu errado", color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Bold)
-        Text(text = message, color = Color.Gray, modifier = Modifier.padding(top = 8.dp))
-
+        Text(
+            text = stringResource(R.string.error),
+            color = MaterialTheme.colorScheme.onBackground,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = message.asString(),
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(top = AppTheme.dimens.paddingSmall)
+        )
         Button(
             onClick = onRetry,
-            modifier = Modifier.padding(top = 16.dp),
+            modifier = Modifier.padding(top = AppTheme.dimens.paddingLarge),
             colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             )
         ) {
-            Text("Tentar novamente")
+            Text(stringResource(R.string.retry))
         }
     }
 }

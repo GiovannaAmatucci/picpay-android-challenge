@@ -1,7 +1,7 @@
 package com.giovanna.amatucci.desafio_android_picpay.data.remote.mapper
 
-import com.giovanna.amatucci.desafio_android_picpay.data.local.db.ContactUserEntity
-import com.giovanna.amatucci.desafio_android_picpay.data.remote.UserResponse
+import com.giovanna.amatucci.desafio_android_picpay.data.local.db.model.ContactUserEntity
+import com.giovanna.amatucci.desafio_android_picpay.data.remote.model.UserResponse
 import com.giovanna.amatucci.desafio_android_picpay.domain.model.UserInfo
 
 fun UserResponse.toEntity(): ContactUserEntity = ContactUserEntity(

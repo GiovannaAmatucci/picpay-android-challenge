@@ -2,5 +2,10 @@
     <string name="app_name">PicPay</string>
     <string name="title">Contatos</string>
     <string name="error">Ocorreu um erro. Tente novamente.</string>
-
+    <string name="contact_avatar_description">Foto de %s</string>
+    <string name="contact_username_format">\@%s</string>
+    <string name="loading">Carregando...</string>
+    <string name="retry">Tentar novamente</string>
+    <string name="empty">Nenhum contato encontrado</string>
+    <string name="error_network">Sem conexão com a internet</string>
 </resources>

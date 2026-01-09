@@ -1,6 +1,8 @@
-package com.giovanna.amatucci.desafio_android_picpay.data.remote
+package com.giovanna.amatucci.desafio_android_picpay.data.remote.network
 
 import com.giovanna.amatucci.desafio_android_picpay.BuildConfig
+import com.giovanna.amatucci.desafio_android_picpay.util.LogWriter
+import com.giovanna.amatucci.desafio_android_picpay.util.TAG
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.android.Android
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -12,13 +14,13 @@ import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
-import timber.log.Timber
 
 interface PicPayHttpClient {
     operator fun invoke(): HttpClient
 }
 
-class PicPayHttpClientImpl(private val baseUrl: String) : PicPayHttpClient {
+class PicPayHttpClientImpl(private val baseUrl: String, private val logWriter: LogWriter) :
+    PicPayHttpClient {
     override operator fun invoke(): HttpClient = HttpClient(Android) {
         install(ContentNegotiation) {
             json(Json {
@@ -32,14 +34,12 @@ class PicPayHttpClientImpl(private val baseUrl: String) : PicPayHttpClient {
             url(baseUrl)
         }
         install(Logging) {
-            level = if (BuildConfig.DEBUG_MODE) LogLevel.ALL else LogLevel.NONE
             logger = object : Logger {
                 override fun log(message: String) {
-                    if (BuildConfig.DEBUG_MODE) {
-                        Timber.d(message)
-                    }
+                    logWriter.d(TAG.NET_TAG, message)
                 }
             }
+            level = if (BuildConfig.DEBUG) LogLevel.BODY else LogLevel.NONE
         }
     }
 }
