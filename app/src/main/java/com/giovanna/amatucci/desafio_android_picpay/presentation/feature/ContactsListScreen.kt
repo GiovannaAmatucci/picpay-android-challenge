@@ -16,7 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.giovanna.amatucci.desafio_android_picpay.R
 import com.giovanna.amatucci.desafio_android_picpay.presentation.component.ContactList
 import com.giovanna.amatucci.desafio_android_picpay.presentation.component.ErrorComponent
-import com.giovanna.amatucci.desafio_android_picpay.util.asString
+import com.giovanna.amatucci.desafio_android_picpay.util.UiText
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -38,7 +38,7 @@ private fun ContactsListContent(
         when (state) {
             is ContactsUiState.Loading -> LoadingState()
             is ContactsUiState.Success -> ContactList(state.userInfos)
-            is ContactsUiState.Error -> ErrorState(state.message.asString(), onRetry)
+            is ContactsUiState.Error -> ErrorState(state.message, onRetry)
             is ContactsUiState.Empty -> EmptyState()
         }
     }
@@ -59,7 +59,7 @@ private fun EmptyState() {
 }
 
 @Composable
-private fun ErrorState(message: String, onRetry: () -> Unit) {
+private fun ErrorState(message: UiText, onRetry: () -> Unit) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         ErrorComponent(message = message, onRetry = onRetry)
     }
