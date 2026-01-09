@@ -13,10 +13,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import com.giovanna.amatucci.desafio_android_picpay.R
 import com.giovanna.amatucci.desafio_android_picpay.ui.theme.AppTheme
+import com.giovanna.amatucci.desafio_android_picpay.util.UiText
+import com.giovanna.amatucci.desafio_android_picpay.util.asString
 
 @Composable
 fun ErrorComponent(
-    message: String, onRetry: () -> Unit, modifier: Modifier = Modifier
+    message: UiText, onRetry: () -> Unit, modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier.padding(AppTheme.dimens.paddingExtraLarge),
@@ -28,7 +30,7 @@ fun ErrorComponent(
             fontWeight = FontWeight.Bold
         )
         Text(
-            text = message,
+            text = message.asString(),
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = AppTheme.dimens.paddingSmall)
         )
