@@ -1,4 +1,4 @@
-package com.giovanna.amatucci.desafio_android_picpay.data.local.db
+package com.giovanna.amatucci.desafio_android_picpay.data.local.db.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
