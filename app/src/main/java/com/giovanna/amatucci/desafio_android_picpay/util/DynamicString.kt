@@ -7,7 +7,8 @@ import androidx.compose.ui.res.stringResource
 sealed class UiText {
     data class DynamicString(val value: String) : UiText()
     class StringResource(
-        @param:StringRes val resId: Int, vararg val args: Int?
+        @StringRes val resId: Int,
+        vararg val args: Any
     ) : UiText()
 }
 
@@ -15,8 +16,6 @@ sealed class UiText {
 fun UiText.asString(): String {
     return when (this) {
         is UiText.DynamicString -> value
-        is UiText.StringResource -> {
-            stringResource(resId, *args.map { it ?: 0 }.toTypedArray())
-        }
+        is UiText.StringResource -> stringResource(resId, *args)
     }
 }

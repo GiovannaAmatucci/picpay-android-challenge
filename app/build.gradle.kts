@@ -19,6 +19,7 @@ android {
         buildConfigField(
             "String", "BASE_URL", "\"https://609a908e0f5a13001721b74e.mockapi.io/picpay/api/\""
         )
+        buildConfigField("String", "DATABASE_NAME", "\"picpay-db\"")
     }
     buildTypes {
         release {
