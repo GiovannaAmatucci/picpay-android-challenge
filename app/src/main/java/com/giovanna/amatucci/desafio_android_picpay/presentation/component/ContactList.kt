@@ -28,7 +28,8 @@ fun ContactList(users: List<UserInfo>) {
                 )
             )
         }
-        items(users, key = { it.id.toString() }) { user ->
+        items(
+            items = users, key = { user -> "${user.id}_${user.username}" }) { user ->
             ContactItem(user)
         }
     }

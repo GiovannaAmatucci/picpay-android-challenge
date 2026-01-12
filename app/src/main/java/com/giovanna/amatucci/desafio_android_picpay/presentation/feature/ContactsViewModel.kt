@@ -22,23 +22,32 @@ class ContactsViewModel(
 
     init {
         logWriter.d(tag, LogMessages.VM_INIT)
-        loadUsers()
     }
 
     fun loadUsers(isRefresh: Boolean = false) {
         viewModelScope.launch {
             logWriter.d(tag, LogMessages.VM_PROCESS_START.format(isRefresh))
 
-            if (!isRefresh) {
+            if (!isRefresh && _uiState.value !is ContactsUiState.Success) {
                 _uiState.value = ContactsUiState.Loading
                 logWriter.d(tag, LogMessages.VM_STATE_LOADING)
             }
 
-            val result = fetchContactsUseCase(forceRefresh = isRefresh)
-            val newState = result.toUiState()
-            logUiStateChange(newState)
+            try {
+                val result = fetchContactsUseCase(forceRefresh = isRefresh)
+                val newState = result.toUiState()
 
-            _uiState.value = newState
+                logUiStateChange(newState)
+                _uiState.value = newState
+
+            } catch (e: Exception) {
+                logWriter.e(tag, "Erro crítico na ViewModel", e)
+                _uiState.value = ContactsUiState.Error(
+                    com.giovanna.amatucci.desafio_android_picpay.util.UiText.DynamicString(
+                        e.message ?: "Erro desconhecido"
+                    )
+                )
+            }
         }
     }
 
@@ -56,7 +65,7 @@ class ContactsViewModel(
                 logWriter.w(tag, LogMessages.VM_STATE_EMPTY)
             }
 
-            else -> {}
+            else -> Unit
         }
     }
 }

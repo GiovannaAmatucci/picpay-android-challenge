@@ -34,6 +34,5 @@ object TAG {
     const val PICPAY_API_TAG = "PicPayApi"
     const val NET_TAG = "PicPayNetwork"
     const val REPO_TAG = "ContactsRepository"
-
     const val CONTACTS_VM_TAG = "ContactsViewModel"
 }
