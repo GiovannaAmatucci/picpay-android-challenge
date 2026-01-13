@@ -12,7 +12,7 @@ fun UserResponse.toEntity(): ContactUserEntity = ContactUserEntity(
 )
 
 fun ContactUserEntity.toDomain(): UserInfo = UserInfo(
-    id = this.id, name = this.name, img = this.img, username = this.username
+    id = this.id ?: 0, name = this.name, img = this.img, username = this.username
 )
 
 fun List<UserResponse>.toEntityList() = map { it.toEntity() }

@@ -23,7 +23,7 @@ val dataModule = module {
         Room.databaseBuilder(
             androidContext(),
             AppDatabase::class.java,
-            "picpay_contacts_db"
+            BuildConfig.DATABASE_NAME
         ).build()
     }
     single { get<AppDatabase>().contactUserDao() }
