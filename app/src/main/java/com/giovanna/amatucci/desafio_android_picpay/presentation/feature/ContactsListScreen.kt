@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.giovanna.amatucci.desafio_android_picpay.R
@@ -41,7 +42,7 @@ fun ContactsListScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ContactsListContent(
+internal fun ContactsListContent(
     state: ContactsUiState, onEvent: (ContactsUiEvent) -> Unit, modifier: Modifier = Modifier
 ) {
     state.apply {
@@ -63,22 +64,30 @@ private fun ContactsListContent(
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     when {
                         isLoading -> {
-                            LoadingState()
+                            Box(modifier = Modifier.testTag(TestTags.LOADING)) {
+                                LoadingState()
+                            }
                         }
 
                         users.isNotEmpty() -> {
-                            PullToRefreshContactList(
-                                users = users,
-                                isRefreshing = isRefreshing,
-                                onRefresh = { onEvent(ContactsUiEvent.OnRefresh) })
+                            Box(modifier = Modifier.testTag(TestTags.CONTENT_LIST)) {
+                                PullToRefreshContactList(
+                                    users = users,
+                                    isRefreshing = isRefreshing,
+                                    onRefresh = { onEvent(ContactsUiEvent.OnRefresh) })
+                            }
                         }
 
                         error == null -> {
-                            EmptyState(onRetry = { onEvent(ContactsUiEvent.OnRetry) })
+                            Box(modifier = Modifier.testTag(TestTags.EMPTY_STATE)) {
+                                EmptyState(onRetry = { onEvent(ContactsUiEvent.OnRetry) })
+                            }
                         }
 
                         else -> {
-                            ErrorState(message = error)
+                            Box(modifier = Modifier.testTag(TestTags.ERROR_SCREEN)) {
+                                ErrorState(message = error)
+                            }
                         }
                     }
                 }
@@ -115,6 +124,13 @@ private fun ErrorState(message: UiText) {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         ErrorComponent(message = message)
     }
+}
+
+object TestTags {
+    const val LOADING = "LoadingState"
+    const val ERROR_SCREEN = "ErrorScreen"
+    const val CONTENT_LIST = "ContentList"
+    const val EMPTY_STATE = "EmptyState"
 }
 
 
