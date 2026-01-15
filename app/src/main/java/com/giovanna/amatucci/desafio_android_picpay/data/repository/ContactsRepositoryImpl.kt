@@ -10,60 +10,63 @@ import com.giovanna.amatucci.desafio_android_picpay.util.LogMessages
 import com.giovanna.amatucci.desafio_android_picpay.util.LogWriter
 import com.giovanna.amatucci.desafio_android_picpay.util.ResultWrapper
 import com.giovanna.amatucci.desafio_android_picpay.util.TAG
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 
 class ContactsRepositoryImpl(
     private val api: PicPayApi,
-    private val userDao: ContactUserDao,
+    private val userDao: ContactUserDao, private val ioDispatcher: CoroutineDispatcher,
     private val logWriter: LogWriter
 ) : ContactsRepository {
     private val tag = TAG.REPO_TAG
 
-    override suspend fun getUsers(forceRefresh: Boolean): ResultWrapper<List<UserInfo>> {
-        logWriter.d(tag, LogMessages.REPO_GET_USERS_START.format(forceRefresh))
-
-        val cachedData = userDao.getAllUsers().first()
-        if (!forceRefresh && cachedData.isNotEmpty()) {
-            logWriter.d(tag, LogMessages.REPO_CACHE_SUCCESS)
-            return ResultWrapper.Success(cachedData.toDomainList())
-        }
-
-        return try {
-            logWriter.d(tag, LogMessages.REPO_NETWORK_START)
-            refreshCacheFromNetwork()
-            fetchFromCache()
-        } catch (e: Exception) {
-            handleFallback(e)
-        }
-    }
-
-    private suspend fun refreshCacheFromNetwork() {
-        api.getUsers().let { remoteResult ->
-            if (remoteResult is ResultWrapper.Success) {
-                logWriter.d(tag, LogMessages.REPO_NETWORK_SUCCESS)
-                userDao.updateContacts(remoteResult.value.toEntityList())
-            } else {
-                logWriter.w(tag, LogMessages.REPO_NETWORK_FAILURE)
-            }
-        }
-    }
-
-    private suspend fun handleFallback(e: Exception): ResultWrapper<List<UserInfo>> {
-        val cachedData = userDao.getAllUsers().first()
-        return if (cachedData.isNotEmpty()) {
-            logWriter.w(tag, LogMessages.REPO_FALLBACK_SUCCESS)
-            ResultWrapper.Success(cachedData.toDomainList())
-        } else {
-            logWriter.e(tag, LogMessages.REPO_CRITICAL_ERROR)
-            ResultWrapper.GenericError(null, e.message)
-        }
-    }
-    private suspend fun fetchFromCache(): ResultWrapper<List<UserInfo>> {
+    override fun getUsers(forceRefresh: Boolean): Flow<ResultWrapper<List<UserInfo>>> = flow {
         val localUsers = userDao.getAllUsers().first()
-        return if (localUsers.isNotEmpty()) {
-            ResultWrapper.Success(localUsers.toDomainList())
-        } else {
-            ResultWrapper.NetworkError
+        if (localUsers.isNotEmpty()) {
+            emit(ResultWrapper.Success(localUsers.toDomainList()))
         }
-    }
+        val shouldFetch = forceRefresh || localUsers.isEmpty()
+
+        if (shouldFetch) {
+            logWriter.d(tag, LogMessages.REPO_NETWORK_START)
+            api.getUsers().let { apiResult ->
+                when (apiResult) {
+                    is ResultWrapper.Success -> {
+                        logWriter.d(tag, LogMessages.REPO_NETWORK_SUCCESS)
+                        userDao.updateContacts(apiResult.value.toEntityList())
+                    }
+
+                    is ResultWrapper.GenericError -> {
+                        logWriter.e(tag, LogMessages.REPO_API_ERROR)
+                        emit(ResultWrapper.GenericError(apiResult.code, apiResult.message))
+                        if (localUsers.isEmpty()) {
+                            return@flow
+                        }
+                    }
+
+                    is ResultWrapper.NetworkError -> {
+                        logWriter.e(
+                            tag,
+                            LogMessages.REPO_NETWORK_FAILURE.format(apiResult.hashCode())
+                        )
+                        emit(ResultWrapper.NetworkError)
+                        if (localUsers.isEmpty()) {
+                            return@flow
+                        }
+                    }
+                }
+            }
+            emitAll(
+                userDao.getAllUsers().map {
+                    logWriter.d(tag, LogMessages.REPO_CACHE_SUCCESS)
+                    ResultWrapper.Success(it.toDomainList())
+                }
+            )
+        }
+    }.flowOn(ioDispatcher)
 }
