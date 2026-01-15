@@ -8,6 +8,8 @@ import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.isSuccess
 import java.io.IOException
+import java.net.ConnectException
+import java.net.UnknownHostException
 
 abstract class BaseApi(
     private val logWriter: LogWriter,
@@ -32,9 +34,15 @@ abstract class BaseApi(
         } catch (e: ClientRequestException) {
             logWriter.e(tag, LogMessages.API_GET_USERS_CLIENT_EXCEPTION.format(e.message))
             ResultWrapper.GenericError(e.response.status.value, e.message)
+        } catch (e: UnknownHostException) {
+            logWriter.w(tag, LogMessages.API_GET_USERS_NETWORK_ERROR)
+            ResultWrapper.NetworkError
+        } catch (e: ConnectException) {
+            logWriter.w(tag, LogMessages.API_GET_USERS_CONNECT_EXCEPTION)
+            ResultWrapper.NetworkError
         } catch (e: IOException) {
             logWriter.w(tag, LogMessages.API_GET_USERS_IO_EXCEPTION.format(e.message))
-            ResultWrapper.GenericError(null, e.message ?: LogMessages.API_GET_USERS_IO_EXCEPTION)
+            ResultWrapper.GenericError(null, e.message)
         } catch (e: Exception) {
             logWriter.e(tag, LogMessages.API_GET_USERS_EXCEPTION.format(e.message))
             ResultWrapper.GenericError(null, e.message ?: LogMessages.API_GET_USERS_EXCEPTION)

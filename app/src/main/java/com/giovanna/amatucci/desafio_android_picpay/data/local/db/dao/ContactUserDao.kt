@@ -16,12 +16,13 @@ interface ContactUserDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveUsers(users: List<ContactUserEntity>)
 
-    @Query("DELETE FROM userEntity")
-    suspend fun clearAll()
+    @Query("DELETE FROM userEntity WHERE id NOT IN (:idList)")
+    suspend fun deleteUsersNotIn(idList: List<Int>)
 
     @Transaction
     suspend fun updateContacts(users: List<ContactUserEntity>) {
-        clearAll()
         saveUsers(users)
+        val ids = users.mapNotNull { it.id }
+        deleteUsersNotIn(ids)
     }
 }

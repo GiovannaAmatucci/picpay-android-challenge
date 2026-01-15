@@ -5,6 +5,7 @@ import com.giovanna.amatucci.desafio_android_picpay.util.LogWriter
 import com.giovanna.amatucci.desafio_android_picpay.util.TAG
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.android.Android
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.LogLevel
@@ -15,31 +16,39 @@ import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
-interface PicPayHttpClient {
-    operator fun invoke(): HttpClient
-}
-
-class PicPayHttpClientImpl(private val baseUrl: String, private val logWriter: LogWriter) :
-    PicPayHttpClient {
-    override operator fun invoke(): HttpClient = HttpClient(Android) {
-        install(ContentNegotiation) {
-            json(Json {
-                prettyPrint = true
-                isLenient = true
-                ignoreUnknownKeys = true
-            })
-        }
-        defaultRequest {
-            contentType(ContentType.Application.Json)
-            url(baseUrl)
-        }
-        install(Logging) {
-            logger = object : Logger {
-                override fun log(message: String) {
-                    logWriter.d(TAG.NET_TAG, message)
-                }
+class PicPayHttpClient(
+    private val baseUrl: String, private val logWriter: LogWriter
+) {
+    private val client by lazy {
+        HttpClient(Android) {
+            install(HttpTimeout) {
+                requestTimeoutMillis = BuildConfig.REQUEST_TIMEOUT
+                connectTimeoutMillis = BuildConfig.CONNECT_TIMEOUT
             }
-            level = if (BuildConfig.DEBUG) LogLevel.BODY else LogLevel.NONE
+
+            install(ContentNegotiation) {
+                json(Json {
+                    prettyPrint = true
+                    isLenient = true
+                    ignoreUnknownKeys = true
+                })
+            }
+
+            defaultRequest {
+                contentType(ContentType.Application.Json)
+                url(baseUrl)
+            }
+
+            install(Logging) {
+                logger = object : Logger {
+                    override fun log(message: String) {
+                        logWriter.d(TAG.NET_TAG, message)
+                    }
+                }
+                level = if (BuildConfig.DEBUG) LogLevel.ALL else LogLevel.INFO
+            }
         }
     }
+
+    operator fun invoke(): HttpClient = client
 }
