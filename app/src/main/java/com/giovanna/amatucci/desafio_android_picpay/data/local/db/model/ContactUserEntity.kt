@@ -5,7 +5,8 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "userEntity")
 data class ContactUserEntity(
-    @PrimaryKey val id: Int?,
+    @PrimaryKey(false)
+    val id: Int,
     val name: String,
     val img: String,
     val username: String

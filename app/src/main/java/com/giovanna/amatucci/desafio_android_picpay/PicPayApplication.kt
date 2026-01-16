@@ -17,14 +17,14 @@ class PicPayApplication : Application() {
 
     private fun setupKoin() {
         startKoin {
-            if (BuildConfig.DEBUG_MODE) androidLogger(Level.DEBUG) else androidLogger(Level.NONE)
+            if (BuildConfig.DEBUG) androidLogger(Level.ERROR) else androidLogger(Level.NONE)
             androidContext(this@PicPayApplication)
             modules(appModule)
         }
     }
 
     private fun setupTimber() {
-        if (BuildConfig.DEBUG_MODE) {
+        if (BuildConfig.DEBUG) {
             Timber.plant(Timber.DebugTree())
         }
     }
