@@ -5,14 +5,14 @@ import com.giovanna.amatucci.desafio_android_picpay.data.remote.model.UserRespon
 import com.giovanna.amatucci.desafio_android_picpay.domain.model.UserInfo
 
 fun UserResponse.toEntity(): ContactUserEntity = ContactUserEntity(
-    id = this.id,
+    id = this.id ?: 0,
     name = this.name.orEmpty(),
     img = this.img.orEmpty(),
     username = this.username.orEmpty()
 )
 
 fun ContactUserEntity.toDomain(): UserInfo = UserInfo(
-    id = this.id ?: 0, name = this.name, img = this.img, username = this.username
+    id = this.id, name = this.name, img = this.img, username = this.username
 )
 
 fun List<UserResponse>.toEntityList() = map { it.toEntity() }
