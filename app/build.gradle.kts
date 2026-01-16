@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.ksp)
+    alias(libs.plugins.ksp)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
@@ -21,16 +21,20 @@ android {
         )
         buildConfigField("String", "DATABASE_NAME", "\"picpay-db\"")
     }
+
     buildTypes {
         release {
             applicationIdSuffix = ".release"
             versionNameSuffix = "-release"
-            isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.getByName("debug")
+            isDebuggable = false
+            resValue("string", "app_name_config", "PicPay Challenge")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
             )
+            buildConfigField("Boolean", "RELEASE_MODE", "true")
             buildConfigField("Boolean", "DEBUG_MODE", "false")
             buildConfigField("Long", "REQUEST_TIMEOUT", "20_000L")
             buildConfigField("Long", "CONNECT_TIMEOUT", "15_000L")
@@ -41,19 +45,24 @@ android {
             isDebuggable = true
             isMinifyEnabled = false
             isShrinkResources = false
+            resValue("string", "app_name_config", "PicPay/Debug")
             buildConfigField("Boolean", "DEBUG_MODE", "true")
             buildConfigField("Long", "REQUEST_TIMEOUT", "30_000L")
             buildConfigField("Long", "CONNECT_TIMEOUT", "20_000L")
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
+
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
+
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
@@ -94,9 +103,24 @@ dependencies {
     implementation(libs.ktor.client.serialization)
     implementation(libs.ktor.client.logging)
     implementation(libs.kotlinx.serialization.json)
-    implementation(libs.androidx.junit.ktx)
 
-    // 🧪 Testing (Unit & Instrumented)
+    // 💾 Local Storage (Room)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
+
+    // 🛡️ Security (SQLCipher & Crypto)
+    implementation(libs.androidx.security.crypto)
+    implementation(libs.db.sqlcipher)
+
+    // 🖼️ Image Loading & Utils
+    implementation(libs.coil.compose)
+    implementation(libs.androidx.palette)
+
+    // 🪵 Logging (Timber)
+    implementation(libs.timber)
+
+    // 🧪 Testing (Unit)
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
     testImplementation(libs.turbine)
@@ -105,23 +129,14 @@ dependencies {
     testImplementation(libs.koin.test.junit4)
     testImplementation(libs.ktor.client.mock)
 
+    // 🤖 Testing (Instrumented/Android)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.junit.ktx)
 
+    // 🐛 Debugging Tools
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
-
-    // ---------- 🖼️ Image Loading ----------
-    implementation(libs.coil.compose)
-    implementation(libs.androidx.palette)
-
-    // --- Logging (Timber) ---
-    implementation(libs.timber)
-
-    // 💾 Local Storage (Room + Cache)
-    implementation(libs.room.runtime)
-    implementation(libs.room.ktx)
-    ksp(libs.room.compiler)
 }
