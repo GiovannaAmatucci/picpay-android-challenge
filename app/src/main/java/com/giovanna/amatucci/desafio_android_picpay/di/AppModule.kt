@@ -31,9 +31,7 @@ val dataModule = module {
     single {
         val context = androidContext()
         val cryptoManager = get<CryptoManager>()
-
         val keyFile = File(context.filesDir, "safe_db_key.bin")
-
         val passphrase: ByteArray = if (keyFile.exists()) {
             try {
                 cryptoManager.decrypt(FileInputStream(keyFile))

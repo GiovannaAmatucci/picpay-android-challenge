@@ -36,10 +36,10 @@ class ContactsRepositoryImplTest {
     }
 
     @Test
-    fun `getUsers - WHEN cache is empty and API fails - THEN should emit empty cache FIRST and NetworkError SECOND`() =
+    fun `getUsers - WHEN cache is empty and API fails - THEN should emit NetworkError ONLY`() =
         runTest(testDispatcher) {
             // GIVEN
-            coEvery { dao.getAllUsers() } returns flowOf(emptyList())
+            coEvery { dao.getAllUsers() } returns flowOf(emptyList()) // Banco vazio
             coEvery { api.getUsers() } coAnswers {
                 delay(10)
                 ResultWrapper.NetworkError
@@ -47,18 +47,14 @@ class ContactsRepositoryImplTest {
 
             // WHEN
             val results = mutableListOf<ResultWrapper<List<UserInfo>>>()
-
             backgroundScope.launch(testDispatcher) {
                 repository.getUsers(forceRefresh = false).toList(results)
             }
             testScheduler.advanceTimeBy(100)
 
             // THEN
-            println("Resultados Teste 1: $results")
-
-            assertTrue("Deveria ter 2 emissões", results.size >= 2)
-            assertTrue("1o deve ser Cache", results[0] is ResultWrapper.Success)
-            assertTrue("2o deve ser Erro API", results[1] is ResultWrapper.NetworkError)
+            assertEquals("Deve ter apenas 1 emissão", 1, results.size)
+            assertTrue("Emissão deve ser Erro de Rede", results[0] is ResultWrapper.NetworkError)
         }
 
     @Test
