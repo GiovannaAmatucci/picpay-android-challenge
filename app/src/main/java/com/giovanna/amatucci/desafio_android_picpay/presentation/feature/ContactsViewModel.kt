@@ -32,12 +32,10 @@ class ContactsViewModel(
     private val connectivityObserver: ConnectivityObserver,
     private val logWriter: LogWriter
 ) : ViewModel() {
-
     private val tag = TAG.CONTACTS_VM_TAG
-
     private val _uiState = MutableStateFlow(ContactsUiState(isLoading = true))
     val uiState = _uiState.asStateFlow()
-    private val _refreshTrigger = MutableSharedFlow<Boolean>(replay = 1)
+    private val _refreshTrigger = MutableSharedFlow<Boolean>(replay = REPLAY)
     private val _uiEvent = Channel<UiEffect>()
     val uiEvent = _uiEvent.receiveAsFlow()
 
@@ -81,7 +79,7 @@ class ContactsViewModel(
                 )
             }
         }.catch { e ->
-            logWriter.e(tag, LogMessages.VM_STATE_EXCEPTION, e)
+            logWriter.e(tag, LogMessages.VM_STATE_ERROR, e)
             _uiState.update {
                 it.copy(
                     isLoading = false,
@@ -118,15 +116,15 @@ class ContactsViewModel(
     }
 
     private fun handleError(currentState: ContactsUiState, errorUiText: UiText): ContactsUiState {
-        val hasContent = currentState.users.isNotEmpty()
-
-        return if (hasContent) {
-            sendEffect(UiEffect.ShowUserMessage(errorUiText))
-            currentState.copy(isLoading = false, isRefreshing = false)
-        } else {
-            currentState.copy(
-                isLoading = false, isRefreshing = false, error = errorUiText
-            )
+        currentState.users.isNotEmpty().let { hasContent ->
+            return if (hasContent) {
+                sendEffect(UiEffect.ShowUserMessage(errorUiText))
+                currentState.copy(isLoading = false, isRefreshing = false)
+            } else {
+                currentState.copy(
+                    isLoading = false, isRefreshing = false, error = errorUiText
+                )
+            }
         }
     }
 
@@ -134,12 +132,13 @@ class ContactsViewModel(
         connectivityObserver.observe().distinctUntilChanged()
             .filter { it == ConnectivityObserver.Status.Available }
             .onEach {
-                val current = _uiState.value
-                val needsData =
-                    current.error != null || (current.users.isEmpty() && !current.isLoading)
-                if (needsData) {
-                    logWriter.d(tag, LogMessages.VM_STATE_LOADING_NETWORK)
-                    triggerRefresh(force = true)
+                _uiState.value.let { current ->
+                    val needsData =
+                        current.error != null || (current.users.isEmpty() && !current.isLoading)
+                    if (needsData) {
+                        logWriter.d(tag, LogMessages.VM_STATE_LOADING_NETWORK)
+                        triggerRefresh(force = true)
+                    }
                 }
             }.launchIn(viewModelScope)
     }
@@ -150,4 +149,6 @@ class ContactsViewModel(
         }
     }
 }
+
+private const val REPLAY = 1
 

@@ -8,6 +8,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -46,17 +47,18 @@ fun ContactsListScreen(
                 is UiEffect.ShowUserMessage -> {
                     snackbarHostState.showSnackbar(
                         message = effect.message.asString(context),
-                        withDismissAction = true,
-                        duration = androidx.compose.material3.SnackbarDuration.Short
+                        withDismissAction = true, duration = SnackbarDuration.Short
                     )
                 }
             }
         }
     }
+
     ContactsListContent(
         state = state,
         snackbarHostState = snackbarHostState,
-        onEvent = { viewModel.onEvent(it) })
+        onEvent = { viewModel.onEvent(it) }
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,7 +70,6 @@ internal fun ContactsListContent(
     modifier: Modifier = Modifier
 ) {
     state.apply {
-
         Scaffold(
             modifier = modifier, snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
         ) { contentPadding ->

@@ -6,6 +6,7 @@ import com.giovanna.amatucci.desafio_android_picpay.data.remote.mapper.toDomainL
 import com.giovanna.amatucci.desafio_android_picpay.data.remote.mapper.toEntityList
 import com.giovanna.amatucci.desafio_android_picpay.domain.model.UserInfo
 import com.giovanna.amatucci.desafio_android_picpay.domain.repository.ContactsRepository
+import com.giovanna.amatucci.desafio_android_picpay.util.ErrorFormat
 import com.giovanna.amatucci.desafio_android_picpay.util.LogMessages
 import com.giovanna.amatucci.desafio_android_picpay.util.LogWriter
 import com.giovanna.amatucci.desafio_android_picpay.util.ResultWrapper
@@ -28,25 +29,58 @@ class ContactsRepositoryImpl(
     override fun getUsers(forceRefresh: Boolean): Flow<ResultWrapper<List<UserInfo>>> = flow {
         val localData = userDao.getAllUsers().first()
         val hasCachedData = localData.isNotEmpty()
-        val result = api.getUsers()
+
+        logWriter.d(tag, LogMessages.REPO_CHECK_CACHE.format(localData.size))
 
         if (hasCachedData) {
             emit(ResultWrapper.Success(localData.toDomainList()))
         }
-        if (forceRefresh || !hasCachedData) {
-            when (result) {
+        val shouldFetch = forceRefresh || !hasCachedData
+        logWriter.d(
+            tag, LogMessages.REPO_DECISION.format(forceRefresh, !hasCachedData, shouldFetch)
+        )
+
+        if (shouldFetch) {
+            logWriter.d(tag, LogMessages.REPO_NETWORK_START)
+            val apiResult = try {
+                api.getUsers()
+            } catch (e: Exception) {
+                logWriter.e(tag, LogMessages.REPO_ERROR_DATA, e)
+                ResultWrapper.GenericError(null, e.message)
+            }
+
+            when (apiResult) {
                 is ResultWrapper.Success -> {
-                    logWriter.d(tag, LogMessages.REPO_NETWORK_SUCCESS)
-                    userDao.updateContacts(result.value.toEntityList())
+                    val items = apiResult.value
+                    logWriter.d(tag, LogMessages.REPO_NETWORK_SUCCESS.format(items.size))
+                    userDao.updateContacts(items.toEntityList())
                 }
 
                 is ResultWrapper.GenericError, is ResultWrapper.NetworkError -> {
-                    logWriter.e(tag, LogMessages.REPO_NETWORK_FAILURE)
-                    emit(result)
+                    handleApiError(apiResult, hasCachedData)
+                    emit(apiResult)
                     if (!hasCachedData) return@flow
                 }
             }
         }
         emitAll(userDao.getAllUsers().map { ResultWrapper.Success(it.toDomainList()) })
     }.flowOn(ioDispatcher)
+
+    private fun handleApiError(result: ResultWrapper<List<UserInfo>>, hasCache: Boolean) {
+        val errorDetails = when (result) {
+            is ResultWrapper.GenericError -> ErrorFormat.ERR_FORMAT_GENERIC.format(
+                result.code, result.message
+            )
+
+            is ResultWrapper.NetworkError -> ErrorFormat.ERR_FORMAT_NETWORK
+
+            else -> ErrorFormat.ERR_FORMAT_UNKNOWN
+        }
+        if (hasCache) {
+            logWriter.w(tag, LogMessages.REPO_NETWORK_FAILURE.format(errorDetails))
+        } else {
+            logWriter.e(tag, LogMessages.REPO_CRITICAL_ERROR)
+            logWriter.e(tag, LogMessages.REPO_API_ERROR.format(errorDetails))
+        }
+    }
 }

@@ -2,14 +2,29 @@ package com.giovanna.amatucci.desafio_android_picpay.util
 
 object LogMessages {
     // Repository - Fluxo Principal
-    const val REPO_NETWORK_START = "Buscando dados da Internet..."
-    const val REPO_NETWORK_SUCCESS = "Network SUCCESS: Atualizando banco de dados local"
-    const val REPO_NETWORK_FAILURE = "Refresh falhou, usando cache antigo. Erro: %s"
-    const val REPO_API_ERROR = "API Erro: %s"
+    const val REPO_CHECK_CACHE = "🔍 Verificando cache... Itens encontrados: %d"
+    const val REPO_DECISION = "🤔 Decisão de Rede: ForceRefresh=%b | CacheVazio=%b -> Buscando? %b"
 
-    // Repository - Cache e Fallback
-    const val REPO_CRITICAL_ERROR = "CRITICAL: Falha na rede e sem cache disponível"
-    const val REPO_ERROR_DATA = "Erro interno de dados"
+    // --- Repository: Fluxo de Rede ---
+    const val REPO_NETWORK_START = "🚀 Buscando dados da API..."
+    const val REPO_NETWORK_SUCCESS = "✅ API Sucesso: Atualizando banco local com %d itens"
+    const val REPO_NETWORK_FAILURE = "⚠️ Falha no Refresh (Fallback ativo). Erro: %s"
+
+    // %s = String. Usado quando NÃO temos cache (Erro Vermelho)
+    const val REPO_API_ERROR = "❌ API Erro Crítico: %s"
+
+    // --- Repository: Erros Graves ---
+    const val REPO_CRITICAL_ERROR = "☠️ CRITICAL: Exceção não tratada capturada."
+    const val REPO_ERROR_DATA = "Erro interno de processamento de dados"
+
+    // --- ViewModel ---
+    const val VM_INIT = "📱 ViewModel Inicializada"
+    const val VM_PROCESS_START = "🔄 Iniciando loadUsers (isRefresh: %b)"
+    const val VM_STATE_SUCCESS = "✨ Estado SUCCESS emitido | Itens: %d"
+    const val VM_STATE_ERROR = "🔥 Estado ERROR emitido | Erro: %s"
+
+    const val VM_STATE_LOADING_NETWORK = "🌐 Internet Conectada: Auto-refresh iniciado..."
+    const val VM_STATE_NETWORK_FAILURE = "🔌 Internet Perdida"
 
     // API - Network Flows
     const val API_DATA_MAPPED = "API Success: Mapeamento de dados bem-sucedido"
@@ -20,17 +35,12 @@ object LogMessages {
     const val API_GET_USERS_NETWORK_ERROR = "Sem conexão: Host desconhecido"
     const val API_GET_USERS_CONNECT_EXCEPTION = "Sem conexão: Falha ao conectar"
     const val API_GET_USERS_EXCEPTION = "Erro inesperado: %s"
+}
 
-    // ViewModel
-    const val VM_INIT = " Inicializada"
-    const val VM_PROCESS_START = "Iniciando loadUsers (isRefresh: %b)"
-    const val VM_STATE_SUCCESS = "Estado SUCCESS emitido | Itens: %d"
-    const val VM_STATE_ERROR = "Estado ERROR emitido | Erro: %s"
-    const val VM_STATE_EXCEPTION = "Erro crítico na ViewModel"
-
-    const val VM_STATE_LOADING_NETWORK = "Internet Conectada: Atualizando lista..."
-
-    const val VM_STATE_NETWORK_FAILURE = "Internet Perdida"
+object ErrorFormat {
+    const val ERR_FORMAT_GENERIC = "Code: %d | Msg: %s"
+    const val ERR_FORMAT_NETWORK = "Sem conexão com a internet (NetworkError)"
+    const val ERR_FORMAT_UNKNOWN = "Erro desconhecido/inesperado"
 }
 
 object TAG {
