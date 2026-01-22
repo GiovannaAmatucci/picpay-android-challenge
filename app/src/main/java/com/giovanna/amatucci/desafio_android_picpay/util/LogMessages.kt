@@ -10,9 +10,6 @@ object LogMessages {
     const val REPO_NETWORK_SUCCESS = "✅ API Sucesso: Atualizando banco local com %d itens"
     const val REPO_NETWORK_FAILURE = "⚠️ Falha no Refresh (Fallback ativo). Erro: %s"
 
-    // %s = String. Usado quando NÃO temos cache (Erro Vermelho)
-    const val REPO_API_ERROR = "❌ API Erro Crítico: %s"
-
     // --- Repository: Erros Graves ---
     const val REPO_CRITICAL_ERROR = "☠️ CRITICAL: Exceção não tratada capturada."
     const val REPO_ERROR_DATA = "Erro interno de processamento de dados"
