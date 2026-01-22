@@ -12,9 +12,10 @@ import com.giovanna.amatucci.desafio_android_picpay.util.ResultWrapper
 import com.giovanna.amatucci.desafio_android_picpay.util.TAG
 import com.giovanna.amatucci.desafio_android_picpay.util.UiText
 import com.giovanna.amatucci.desafio_android_picpay.util.toUiText
-import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
@@ -23,7 +24,6 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -35,9 +35,13 @@ class ContactsViewModel(
     private val tag = TAG.CONTACTS_VM_TAG
     private val _uiState = MutableStateFlow(ContactsUiState(isLoading = true))
     val uiState = _uiState.asStateFlow()
-    private val _refreshTrigger = MutableSharedFlow<Boolean>(replay = REPLAY)
-    private val _uiEvent = Channel<UiEffect>()
-    val uiEvent = _uiEvent.receiveAsFlow()
+    private val _refreshTrigger = MutableSharedFlow<Boolean>(replay = TRIGGER_REPLAY)
+    private val _uiEvent = MutableSharedFlow<UiEffect>(
+        replay = EVENT_REPLAY,
+        extraBufferCapacity = EXTRA_BUFFER_CAPACITY,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST
+    )
+    val uiEvent = _uiEvent.asSharedFlow()
 
     init {
         logWriter.d(tag, LogMessages.VM_INIT)
@@ -129,7 +133,8 @@ class ContactsViewModel(
     }
 
     private fun setupConnectivityObserver() {
-        connectivityObserver.observe().distinctUntilChanged()
+        connectivityObserver.observe()
+            .distinctUntilChanged()
             .filter { it == ConnectivityObserver.Status.Available }
             .onEach {
                 _uiState.value.let { current ->
@@ -145,10 +150,12 @@ class ContactsViewModel(
 
     private fun sendEffect(effect: UiEffect) {
         viewModelScope.launch {
-            _uiEvent.send(effect)
+            _uiEvent.emit(effect)
         }
     }
 }
 
-private const val REPLAY = 1
+private const val TRIGGER_REPLAY = 1
+private const val EVENT_REPLAY = 0
+private const val EXTRA_BUFFER_CAPACITY = 1
 

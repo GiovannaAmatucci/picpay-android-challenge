@@ -22,7 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.giovanna.amatucci.desafio_android_picpay.R
 import com.giovanna.amatucci.desafio_android_picpay.presentation.component.ActionButton
 import com.giovanna.amatucci.desafio_android_picpay.presentation.component.ErrorComponent
@@ -40,15 +43,18 @@ fun ContactsListScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    LaunchedEffect(key1 = true) {
-        viewModel.uiEvent.collectLatest { effect ->
-            when (effect) {
-                is UiEffect.ShowUserMessage -> {
-                    snackbarHostState.showSnackbar(
-                        message = effect.message.asString(context),
-                        withDismissAction = true, duration = SnackbarDuration.Short
-                    )
+    LaunchedEffect(viewModel.uiEvent, lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            viewModel.uiEvent.collectLatest { effect ->
+                when (effect) {
+                    is UiEffect.ShowUserMessage -> {
+                        snackbarHostState.showSnackbar(
+                            message = effect.message.asString(context),
+                            withDismissAction = true, duration = SnackbarDuration.Short
+                        )
+                    }
                 }
             }
         }
