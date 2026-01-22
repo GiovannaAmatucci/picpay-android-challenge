@@ -44,15 +44,17 @@ fun ContactsListScreen(
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val lifecycleOwner = LocalLifecycleOwner.current
+    val event = viewModel.uiEffect
 
-    LaunchedEffect(viewModel.uiEvent, lifecycleOwner) {
+    LaunchedEffect(event, lifecycleOwner) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            viewModel.uiEvent.collectLatest { effect ->
+            event.collectLatest { effect ->
                 when (effect) {
                     is UiEffect.ShowUserMessage -> {
                         snackbarHostState.showSnackbar(
                             message = effect.message.asString(context),
-                            withDismissAction = true, duration = SnackbarDuration.Short
+                            withDismissAction = true,
+                            duration = SnackbarDuration.Short
                         )
                     }
                 }

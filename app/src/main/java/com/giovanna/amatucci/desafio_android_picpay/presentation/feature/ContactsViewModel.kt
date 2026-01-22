@@ -36,12 +36,12 @@ class ContactsViewModel(
     private val _uiState = MutableStateFlow(ContactsUiState(isLoading = true))
     val uiState = _uiState.asStateFlow()
     private val _refreshTrigger = MutableSharedFlow<Boolean>(replay = TRIGGER_REPLAY)
-    private val _uiEvent = MutableSharedFlow<UiEffect>(
-        replay = EVENT_REPLAY,
+    private val _uiEffect = MutableSharedFlow<UiEffect>(
+        replay = EFFECT_REPLAY,
         extraBufferCapacity = EXTRA_BUFFER_CAPACITY,
         onBufferOverflow = BufferOverflow.DROP_OLDEST
     )
-    val uiEvent = _uiEvent.asSharedFlow()
+    val uiEffect = _uiEffect.asSharedFlow()
 
     init {
         logWriter.d(tag, LogMessages.VM_INIT)
@@ -150,12 +150,12 @@ class ContactsViewModel(
 
     private fun sendEffect(effect: UiEffect) {
         viewModelScope.launch {
-            _uiEvent.emit(effect)
+            _uiEffect.emit(effect)
         }
     }
 }
 
 private const val TRIGGER_REPLAY = 1
-private const val EVENT_REPLAY = 0
+private const val EFFECT_REPLAY = 0
 private const val EXTRA_BUFFER_CAPACITY = 1
 
